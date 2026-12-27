@@ -113,7 +113,7 @@ letter-page-1.zpl: 812 x 1218 dots
   note: The Code 128 barcode was made 14% wider to fit whole printer dots. Its thinnest bar is now 14.8 thousandths of an inch.
 ```
 
-**Cost:** 50 labels a month are free, though RapidAPI may ask for a payment card, and paid plans start at $15 a month for 3,000. The Pricing tab on the service's page has the current plans. Each label returned counts as one, and a refused file may count as one too. RapidAPI charges its own fee for traffic above 10,240 MB a month.
+**Cost:** 50 labels a month are free, though RapidAPI may ask for a payment card, and paid plans start at $15 a month for 3,000. The service's page has the current plans. Each label returned counts as one, and a refused file may count as one too. RapidAPI charges its own fee for traffic above 10,240 MB a month.
 
 **Limits:** A file can have 2 pages on the free plan and 5 to 20 on paid ones. The ZPL is a picture of the label, not separate text and barcode commands. Postal bar codes are kept as pictures and not checked. Its checks are also done in software, so test one printed label first. Redrawing can change a barcode's size, so your carrier's size rules matter here too. Send shipping labels only, and nothing with health details, bank or card details, or government ID numbers. We don't keep your files. RapidAPI may keep request logs for up to 7 days.
 
