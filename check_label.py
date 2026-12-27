@@ -10,7 +10,7 @@ way a printer driver has to, then looks at the result in two ways:
 1. Does every barcode still read, with the same data as in the original file?
 2. Are its thin bars, and its thin gaps, all the same number of printer dots wide?
 
-Exit code: 0 all good, 1 something needs a look, 2 the file could not be checked.
+Exit code: 0 every check passed, 1 something needs a look, 2 the file could not be checked.
 Runs on your computer. Nothing is uploaded.
 """
 import argparse
@@ -192,7 +192,7 @@ def main():
     size = a.add_mutually_exclusive_group()
     size.add_argument("--fit", metavar="WxH", help="shrink or enlarge the page to a label size in inches, as 'fit to page' does")
     size.add_argument("--scale", type=float, default=100, help="print size in percent (default 100)")
-    a.add_argument("--save", metavar="PNG", help="save the black and white picture the printer would get")
+    a.add_argument("--save", metavar="PNG", help="save a simulated picture of the printer's dots")
     a.add_argument("--zpl", metavar="FILE", help="save that picture as ZPL")
     o = a.parse_args()
 
@@ -243,7 +243,7 @@ def main():
             problem = True
         else:
             for name, widths in zip(("bars", "gaps"), seen):
-                print("  printed as:  " + ", ".join(f"{n} thin {name} of {w} dots" for w, n in sorted(widths.items())))
+                print("  printed as:  " + ", ".join(f"{n} thin {name} of {w} dot{'s' * (w != 1)}" for w, n in sorted(widths.items())))
             if is_even(seen):
                 continue
             print("  UNEVEN: bars and gaps that should all be equally wide are not")
@@ -252,7 +252,7 @@ def main():
                   for n in (int(dots), int(dots) + 1) if n >= 2]
         better = [f"--scale {b:.2f}" for b in better if b]
         print("  tested sizes that come out even: " + (" or ".join(better) or "none found"))
-    print("\nResult: " + ("look at the lines above before printing" if problem else "all barcodes came through evenly"))
+    print("\nResult: " + ("look at the lines above before printing" if problem else "every check passed"))
     return int(problem)
 
 

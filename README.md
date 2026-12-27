@@ -1,4 +1,4 @@
-# Shipping label PDF to ZPL: examples and a free barcode check
+# Shipping label PDF to ZPL: free barcode checker and API examples
 
 Your shipping label looks sharp on the screen, but the barcode prints blurry or will not scan. This page shows how to find out why before you print, with a small free program that runs on your own computer. It also has examples for turning labels into ZPL, the language many label printers use.
 
@@ -19,9 +19,13 @@ You need Python 3.11 or newer.
 ```bash
 git clone https://github.com/ashflux9/shipping-label-pdf-to-zpl-examples.git
 cd shipping-label-pdf-to-zpl-examples
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python check_label.py sample/letter-page.pdf --fit 4x6
 ```
+
+In Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the third and fourth lines.
 
 The sample is a made-up 4 x 6 label on a Letter page. `--fit 4x6` shrinks the whole page to the label, as "fit to page" does in a print window:
 
@@ -31,15 +35,15 @@ Page 8.50 x 11.00 in, printed at 47.1% on a 203 dpi printer
 Code128  ZZ0000000000000001
   reads back:  NO
   thin bars:   1.24 dots wide in theory
-  printed as:  6 thin bars of 1 dots, 2 thin bars of 2 dots
-  printed as:  19 thin gaps of 1 dots
+  printed as:  6 thin bars of 1 dot, 2 thin bars of 2 dots
+  printed as:  19 thin gaps of 1 dot
   UNEVEN: bars and gaps that should all be equally wide are not
   tested sizes that come out even: --scale 75.77
 ```
 
-For your own label, use `--dpi 300` or `--dpi 600` if your printer has that. `--save dots.png` saves the exact dots, so you can zoom in and look.
+For your own label, use `--dpi 300` or `--dpi 600` if your printer has that. `--save dots.png` saves a simulated picture of the printer's dots, so you can zoom in and look.
 
-The program ends with exit code 0 when all is fine, 1 when something needs a look and 2 when the file could not be checked, so a script can stop a bad label.
+The program ends with exit code 0 when every check passes, 1 when something needs a look and 2 when the file could not be checked, so a script can stop a bad label.
 
 ## Fix it
 
@@ -53,14 +57,16 @@ Try these in order. The first one often makes the others unnecessary.
    python check_label.py sample/letter-page.pdf --area 0.25,0.25,4,6
    ```
 
-   The barcode now reads, but its gaps are still uneven: 16 of 2 dots and 3 of 3 dots.
+   The barcode now reads back in software, but its gaps are still uneven: 16 of 2 dots and 3 of 3 dots.
 4. **Use a size that fits whole dots.** The check tries sizes and lists those that came out even. Add one, and save the result as ZPL:
 
    ```bash
    python check_label.py sample/letter-page.pdf --area 0.25,0.25,4,6 --scale 75.77 --zpl label.zpl
    ```
 
-   All 8 thin bars and 19 thin gaps are now 2 dots wide. A larger size must still fit on your label, with clear space around the barcode.
+   All 8 thin bars and 19 thin gaps are now 2 dots wide.
+
+   **75.77 is only right for this sample.** Use the sizes the check lists for your own label, and keep to your carrier's rules for label size, barcode size and the clear space around it. A barcode that reads in software can still be refused by a carrier.
 5. **Send the ZPL without a printer driver**, so nothing resizes it again. For a network printer that takes ZPL on port 9100, that is often `nc -w 3 PRINTER_ADDRESS 9100 < label.zpl`.
 
 Uneven bars do not always stop a barcode from scanning. They leave less room for a worn print head, a fast conveyor or a poor scanner.
@@ -71,11 +77,20 @@ Uneven bars do not always stop a barcode from scanning. They leave less room for
 - Bar widths are measured for Code 128 (also GS1-128), EAN and UPC. Other kinds, such as QR codes, are only read back.
 - Postal bar codes such as the USPS Intelligent Mail barcode are not found. Look at those yourself.
 - If the same barcode is on the label twice, it may be listed once.
-- One print size cannot suit every barcode when a label has several with different bar widths. Then each has to be redrawn on its own.
+- One print size cannot suit every barcode when a label has several with different bar widths. Then each may need to be redrawn on its own.
 
 ## Doing it for many labels
 
-That last case, and sheets where the label is somewhere else each time, is what I made a paid service for: [Shipping Label PDF to ZPL, Barcode Checked](https://rapidapi.com/Ash-eN0oPWMBG/api/shipping-label-pdf-to-zpl-barcode-checked) on RapidAPI. It finds the labels on a page, redraws each barcode it can on whole dots and reads the finished label back. The answer says for every barcode found whether it matched, changed or could not be read.
+The free check works well when you know where the label is on the page and can pick the size yourself. For many labels, or labels with several barcodes, I made a paid service: [Shipping Label PDF to ZPL, Barcode Checked](https://rapidapi.com/Ash-eN0oPWMBG/api/shipping-label-pdf-to-zpl-barcode-checked) on RapidAPI. It looks for the labels on a page, redraws each barcode it safely can on whole dots, and reads the finished label back. The answer says for every barcode found whether it matched, changed or could not be read.
+
+| | Free check here | Paid service |
+| --- | --- | --- |
+| Reads barcodes back after conversion | Yes | Yes |
+| Label PDF to ZPL | Yes, one page at a time | Yes, several pages and labels at once |
+| Finds the label on the page | No, you give its place | Yes, with a warning when it is unsure |
+| Fits barcodes to whole dots | By resizing the whole label | By redrawing each barcode |
+| Where your file goes | Stays on your computer | Sent to the service |
+| Account | None | RapidAPI account |
 
 | Example | What it shows | Needs |
 | --- | --- | --- |
